@@ -1,0 +1,21 @@
+Inori Lyrics: third-party notices
+
+Inori Lyrics includes the following third-party work. Each keeps its own licence.
+
+
+liquidglass 1.0.3
+  Source:   https://github.com/ybouane/liquidglass
+  Licence:  MIT License
+  Holder:   Copyright (c) ybouane. The project names no copyright holder; "ybouane" is
+            its GitHub owner and npm scope.
+  Used in:  vendor/liquidglass/glass-renderer.js, a modified fork of its GlassRenderer,
+            shaders and defaults. The changes are listed at the top of that file.
+  Text:     vendor/liquidglass/LICENSE
+
+
+Yusei Magic
+  Source:   https://github.com/tanukifont/YuseiMagic
+  Licence:  SIL Open Font License, Version 1.1
+  Holder:   Copyright 2020 The Yusei Magic Project Authors
+  Used in:  fonts/YuseiMagic-Regular.woff
+  Text:     fonts/YuseiMagic-OFL.txt

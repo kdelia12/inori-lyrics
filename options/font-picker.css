@@ -1,0 +1,108 @@
+/* Settings: the font picker (options/font-picker.js), inside the Huruf card.
+   Colours come from the tokens only. */
+
+.font-slots { display: grid; }
+.font-slot { padding: 12px 0; }
+.font-slot:first-child { padding-top: 0; }
+.font-slot + .font-slot { border-top: 1px solid color-mix(in srgb, var(--ink) 8%, transparent); }
+.card .font-slot > .row { padding: 0; }
+/* Short slot names leave the list room beside "Tersimpan". */
+.card .font-slot > .row > :first-child { flex-basis: 120px; }
+.font-slot-body { display: grid; gap: 8px; margin-top: 8px; }
+
+/* The sample line: the slot's lyric font at the lyrics' size balance. */
+.font-sample {
+  margin: 0;
+  color: var(--ink);
+  font-weight: 550;
+  line-height: 1.35;
+  font-synthesis: none;
+  overflow-wrap: anywhere;
+}
+.font-slot-info { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.font-slot-info .row-hint { margin: 0; }
+.font-cover { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+
+/* The list of fonts: a field that opens a list drawn in each font. */
+.font-select,
+.font-select::picker(select) { appearance: base-select; }
+.font-select {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 260px;
+  max-width: 100%;
+  cursor: pointer;
+}
+.font-select::picker-icon { color: var(--ink-2); }
+.font-select::picker(select) {
+  max-height: 360px;
+  margin-block: 4px;
+  padding: 6px;
+  border: 0;
+  border-radius: var(--r-well);
+  background: color-mix(in srgb, var(--ink) 6%, var(--base));
+  box-shadow: var(--shadow), inset 0 0 0 1px color-mix(in srgb, var(--ink) 12%, transparent);
+  color: var(--ink);
+}
+.font-select option {
+  min-height: 36px;
+  padding: 8px 12px;
+  border-radius: var(--r-control);
+  font-size: 14px;
+}
+.font-select option:is(:hover, :focus-visible) { outline: none; background: color-mix(in srgb, var(--ink) 8%, transparent); }
+.font-select option:checked {
+  background:
+    linear-gradient(135deg, color-mix(in srgb, var(--accent) 20%, transparent), transparent 55%),
+    color-mix(in srgb, var(--ink) 9%, transparent);
+}
+.font-select option::checkmark { color: var(--accent); }
+.font-select optgroup { padding-top: 4px; color: var(--ink-2); font-size: 12px; font-weight: 500; }
+.font-select optgroup option { color: var(--ink); }
+
+/* Sesuaikan ukuran font ini. */
+.font-size { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.font-size-label { flex: 1 1 200px; font-size: 13px; color: var(--ink-2); }
+
+/* A font installed on this computer, by name. */
+.font-local {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border-radius: var(--r-well);
+  background: color-mix(in srgb, var(--ink) 4%, transparent);
+}
+.font-local .row-hint { margin: 0; }
+.font-local .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.font-local .field { flex: 1 1 220px; width: auto; }
+
+/* Imported files. */
+.font-imports { display: grid; gap: 12px; margin-top: 12px; padding-top: 16px; border-top: 1px solid color-mix(in srgb, var(--ink) 8%, transparent); }
+.font-imports > * { margin: 0; }
+.font-imports :is(.font-files, .font-messages) { padding: 0; }
+.font-imports .font-files { gap: 6px; }
+.font-imports :is(.font-files, .font-messages) > li + li { margin-top: 0; }
+.font-files-title { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.font-count { color: var(--ink-2); font-size: 13px; font-weight: 400; font-variant-numeric: tabular-nums; }
+.font-file {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 10px 12px;
+  border-radius: var(--r-control);
+  background: color-mix(in srgb, var(--ink) 4%, transparent);
+}
+.font-file-text { display: grid; flex: 1 1 260px; gap: 4px; min-width: 0; }
+.font-file-name { font-size: 14px; font-weight: 500; overflow-wrap: anywhere; }
+.font-file-meta { color: var(--ink-2); font-size: 12px; overflow-wrap: anywhere; }
+.font-file-sample { font-size: 18px; line-height: 1.4; font-synthesis: none; }
+.font-file-text .row-hint { margin: 0; }
+.font-file-ask { flex: 1 1 260px; min-width: 0; font-size: 14px; overflow-wrap: anywhere; }
+.font-file .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.font-drop { min-height: 112px; }
+.font-formats { color: var(--ink-2); font-size: 12px; }
+.font-messages { display: grid; gap: 4px; list-style: none; font-size: 13px; }
+.font-messages:empty { display: none; }

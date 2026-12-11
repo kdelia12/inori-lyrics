@@ -1,0 +1,92 @@
+/* Inori Lyrics design tokens: every colour token with its Inori
+   default, as InoriLook.resolveLook gives it for the default look, a few
+   colours no theme changes (the divider line, the Garis tepi stroke), and the
+   static radius, spacing and motion tokens. Each surface links this sheet
+   first. The resolved look is written inline on the host (lyric surfaces) or
+   on :root (extension pages), overriding these defaults, so this is the only
+   stylesheet with colour literals (tests/css-literals.test.cjs).
+   tests/options.test.cjs keeps the colour values equal to InoriLook's. */
+:root, :host {
+  color-scheme: dark;
+
+  /* Palette and the reading ladder. */
+  --base: #100e15;
+  --ink: #faf7f9;
+  --ink-2: #d3cdd6;
+  --ink-3: #a99fb0;
+  --line: color-mix(in srgb, var(--ink) 12%, transparent);
+  --accent: #edb6ce;
+  --accent-ink: #100e15;
+  --reading: #edb6ce;
+  --translation: #d3cdd6;
+  --ink-unsung: #b8b5b7;
+  --reading-unsung: #c692a9;
+  --ink-next: #b3b0b2;
+  --reading-next: #c18ca4;
+  --translation-next: #bfb9c2;
+  --ink-wait: #a2a0a1;
+  --reading-wait: #b68299;
+  --translation-wait: #aaa4ac;
+  --past: #797678;
+  --reading-past: #9a687f;
+  --translation-past: #7b757d;
+
+  /* Subtitles. */
+  --sub-fill: #fff0fb;
+  --sub-fill-unsung: #ce8cbc;
+  --sub-reading: #ffd9f3;
+  --sub-reading-unsung: #ce83b3;
+  --sub-translation: #fff0fb;
+  --sub-edge: #792b73;
+  --sub-glow: rgb(255 70 214 / 45%);
+  --sub-rim: rgb(0 0 0 / 75%);
+  --sub-box: #100e15;
+  /* The Kotak box alpha, written by appearance.js; this is the
+     default look's value for a mid-grey frame. */
+  --sub-box-alpha: 0.666;
+  /* The Garis tepi stroke; widths come from --sub-stroke-*. */
+  --sub-outline: rgb(0 0 0 / 82%);
+  --sub-stroke-1: 0.13em;
+  --sub-stroke-2: 0.1em;
+  --sub-stroke-3: 0.08em;
+
+  /* Surface layers: only Klasik fills them. */
+  --surface-fill: transparent;
+  --surface-border: none;
+  --surface-highlight: 0 0 0 0 transparent;
+  --dock-fill: transparent;
+  --pip-fill: transparent;
+
+  /* Status, glass tint, halo and shadow. */
+  --ok: #9fd3ad;
+  --note: #e9c68a;
+  --warn: #ef9c9c;
+  --tint: #100e15;
+  --tint-mix: 0%;
+  --halo: 0 0 .5em rgb(16 14 21 / 60%), 0 1px 2px rgb(16 14 21 / 70%);
+  --shadow: 0 18px 40px -12px rgb(0 0 0 / 35%);
+
+  /* Type: the chrome stack and the lyric slots. */
+  --font-ui: "Segoe UI Variable Text", "Segoe UI", "Yu Gothic UI", "Meiryo UI", "Microsoft JhengHei UI", "Microsoft YaHei UI", "Malgun Gothic", system-ui, sans-serif;
+  --font-lyric-latin: "Segoe UI Variable Text", "Segoe UI", "Yu Gothic UI", "Meiryo UI", "Microsoft JhengHei UI", "Microsoft YaHei UI", "Malgun Gothic", system-ui, sans-serif;
+  --font-lyric-ja: "Segoe UI Variable Text", "Segoe UI", "Yu Gothic UI", "Meiryo UI", "Microsoft JhengHei UI", "Microsoft YaHei UI", "Malgun Gothic", system-ui, sans-serif;
+  --font-lyric-ko: "Segoe UI Variable Text", "Segoe UI", "Malgun Gothic", "Yu Gothic UI", "Meiryo UI", "Microsoft JhengHei UI", "Microsoft YaHei UI", system-ui, sans-serif;
+  --font-lyric-zh: "Segoe UI Variable Text", "Segoe UI", "Microsoft YaHei UI", "Microsoft JhengHei UI", "Yu Gothic UI", "Meiryo UI", "Malgun Gothic", system-ui, sans-serif;
+  --font-translation: "Segoe UI Variable Text", "Segoe UI", "Yu Gothic UI", "Meiryo UI", "Microsoft JhengHei UI", "Microsoft YaHei UI", "Malgun Gothic", system-ui, sans-serif;
+  --size-latin: 1;
+  --size-ja: 1;
+  --size-ko: 1;
+  --size-zh: 1;
+
+  /* Static: radii, the one inset (spacing otherwise follows a 4 px grid), motion. */
+  --r-surface: 28px;
+  --r-well: 14px;
+  --r-control: 10px;
+  --r-pill: 999px;
+  --inset: 20px;
+  --ease-out: cubic-bezier(.2, .8, .3, 1);
+  --ease-spring: cubic-bezier(.34, 1.4, .64, 1);
+  --t-fast: 140ms;
+  --t: 220ms;
+  --t-colour: 600ms;
+}

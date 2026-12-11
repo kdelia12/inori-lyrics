@@ -1,0 +1,89 @@
+/* Inori Lyrics: glass materials. Every background,
+   backdrop-filter, scrim and shadow rule of a glass surface belongs in this
+   file. glass.js sets data-level (3 Kaca 3D, 2 Bening, 1 Buram, 0 Pekat)
+   and data-backdrop (page, cover) on a surface, and writes only custom
+   properties: --lens and --glass-frost on the surface, --scrim on its
+   scrim, --cover-image, --cover-size and --cover-at on its cover light.
+   Level 3 has no backdrop-filter: glass3d.js draws the glass into a
+   canvas.glass-3d at z-index -2, under the scrim. */
+
+.glass[data-surface] {
+  isolation: isolate;
+  background: none;
+  box-shadow: var(--surface-highlight), var(--shadow);
+  text-shadow: var(--halo);
+}
+:where(.glass) { position: relative; }
+
+/* The scrim: --base at the alpha glass.js keeps for the backdrop.
+   A rise is written at once and drawn by this transition; a fall arrives
+   in steps 250 ms apart. Until the first measurement it stays dark. */
+.scrim, .cover-light { display: none; }
+.glass > .scrim {
+  display: block;
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background-color: color-mix(in srgb, var(--base) calc(var(--scrim, .85) * 100%), transparent);
+  transition: background-color 300ms linear;
+}
+
+/* Kaca berlatar sampul: the artwork, still in the viewport, under the
+   scrim and clipped to the surface. */
+.glass[data-backdrop="cover"]:not([data-level="0"]) > .cover-light {
+  display: block;
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  border-radius: inherit;
+  pointer-events: none;
+  background-image: var(--cover-image);
+  background-size: var(--cover-size);
+  background-position: var(--cover-at);
+  background-repeat: no-repeat;
+}
+
+/* Level 2, Bening: the lens bends the page, or the cover light. */
+.glass[data-level="2"] { backdrop-filter: var(--lens, none); }
+.glass[data-level="2"][data-backdrop="cover"] { backdrop-filter: none; }
+.glass[data-level="2"][data-backdrop="cover"] > .cover-light { filter: var(--lens, none); }
+
+/* Level 1, Buram: frost, and the glass tint mixed into the scrim. */
+.glass[data-level="1"] { backdrop-filter: blur(var(--glass-frost, 12px)) saturate(1.15); }
+.glass[data-level="1"][data-backdrop="cover"] { backdrop-filter: none; }
+.glass[data-level="1"] > .scrim {
+  background-color: color-mix(in srgb, color-mix(in srgb, var(--tint) var(--tint-mix), var(--base)) calc(var(--scrim, .85) * 100%), transparent);
+}
+
+/* Level 0, Pekat: --base at 90%, nothing behind it shows through. */
+.glass[data-level="0"] { backdrop-filter: none; text-shadow: none; }
+.glass[data-level="0"] > .scrim { background-color: color-mix(in srgb, var(--base) 90%, transparent); }
+
+/* Per surface. The docked card keeps a small shadow inside the
+   column; the floating window is the surface, so it bends nothing and
+   casts nothing. A caption carries the class glass only in the Kaca style;
+   in Kotak glass.js writes only --sub-box-alpha, which content.css draws. */
+.glass[data-surface="dock"] { box-shadow: var(--surface-highlight), 0 6px 16px -8px rgb(0 0 0 / 35%); }
+.glass[data-surface="pip"] { backdrop-filter: none; box-shadow: none; }
+.glass[data-surface="pip"] > .cover-light { filter: none; }
+
+/* Klasik and copies of it (own-surface) draw 0.6.3's fill, border and lit
+   edge over a light frost, with no scrim. Pekat still wins. */
+:is(.own-surface.glass, .own-surface .glass):not([data-level="0"]) {
+  border: var(--surface-border);
+  background: var(--surface-fill);
+  box-shadow: var(--surface-highlight), var(--shadow);
+  backdrop-filter: blur(12px) saturate(1.12);
+  text-shadow: none;
+}
+:is(.own-surface.glass, .own-surface .glass):not([data-level="0"])[data-surface="dock"] { background: var(--dock-fill); }
+:is(.own-surface.glass, .own-surface .glass):not([data-level="0"])[data-surface="pip"] { background: var(--pip-fill); backdrop-filter: none; }
+:is(.own-surface.glass, .own-surface .glass):not([data-level="0"]) > :is(.scrim, .cover-light) { display: none; }
+
+/* Forced colours: the system's own surface and edge. */
+@media (forced-colors: active) {
+  .glass[data-surface] { background: Canvas; border: 1px solid CanvasText; }
+  .glass > :is(.scrim, .cover-light) { display: none; }
+}

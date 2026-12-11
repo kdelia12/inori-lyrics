@@ -1,0 +1,30 @@
+{
+  "extName": {
+    "message": "Inori Lyrics",
+    "description": "The extension's name. A brand name: never translated."
+  },
+  "extDescription": {
+    "message": "Synced lyrics with a reading and translation for YouTube, YouTube Music, Spotify and SoundCloud.",
+    "description": "The store and extensions-page description, at most 132 characters."
+  },
+  "actionTitle": {
+    "message": "Open or close Inori Lyrics",
+    "description": "Hover text of the toolbar button, which opens or closes the lyrics on the current tab."
+  },
+  "commandToggleLyrics": {
+    "message": "Open or close the lyrics panel",
+    "description": "Keyboard shortcut Alt+L."
+  },
+  "commandLyricsLater": {
+    "message": "Lyrics 0.5 seconds later",
+    "description": "Keyboard shortcut Alt+Comma: shifts the lyric timing of the current song."
+  },
+  "commandLyricsSooner": {
+    "message": "Lyrics 0.5 seconds sooner",
+    "description": "Keyboard shortcut Alt+Period: shifts the lyric timing of the current song."
+  },
+  "commandToggleResearch": {
+    "message": "Open or close the Genius annotations",
+    "description": "Keyboard shortcut Alt+R."
+  }
+}

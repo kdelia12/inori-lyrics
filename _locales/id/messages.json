@@ -1,0 +1,30 @@
+{
+  "extName": {
+    "message": "Inori Lyrics",
+    "description": "Nama ekstensi. Nama merek: tidak diterjemahkan."
+  },
+  "extDescription": {
+    "message": "Lirik tersinkron dengan cara baca dan terjemahan untuk YouTube, YouTube Music, Spotify, dan SoundCloud.",
+    "description": "Deskripsi di toko dan halaman ekstensi, paling banyak 132 karakter."
+  },
+  "actionTitle": {
+    "message": "Buka atau tutup Inori Lyrics",
+    "description": "Teks saat kursor di atas tombol toolbar, yang membuka atau menutup lirik di tab ini."
+  },
+  "commandToggleLyrics": {
+    "message": "Buka atau tutup panel lirik",
+    "description": "Pintasan keyboard Alt+L."
+  },
+  "commandLyricsLater": {
+    "message": "Lirik 0,5 detik lebih lambat",
+    "description": "Pintasan keyboard Alt+Koma: menggeser waktu lirik lagu yang diputar."
+  },
+  "commandLyricsSooner": {
+    "message": "Lirik 0,5 detik lebih cepat",
+    "description": "Pintasan keyboard Alt+Titik: menggeser waktu lirik lagu yang diputar."
+  },
+  "commandToggleResearch": {
+    "message": "Buka atau tutup anotasi Genius",
+    "description": "Pintasan keyboard Alt+R."
+  }
+}

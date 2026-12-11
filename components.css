@@ -1,0 +1,336 @@
+/* Inori Lyrics shared components. One
+   vocabulary for the lyrics and annotations shadow roots, the settings page
+   and the welcome page, linked after tokens.css. Quiet by design: wells
+   tinted with --ink, hairlines at 3:1 against --base, the accent only for
+   selection, focus and "on". Every colour comes from the tokens; tints are
+   mixed here and never stored. 12 px is the smallest text. */
+
+/* Extension pages: the page colour and the chrome font. Shadow roots set
+   their own on the host (content.css, research.css). Scrollbar colours
+   inherit everywhere. */
+:root {
+  background: var(--base);
+  color: var(--ink);
+  font: 14px/1.5 var(--font-ui);
+}
+/* The browser gives extension pages body { font-size: 75%; font-family: system-ui }. */
+:root > body { font: inherit; }
+:root, :host { scrollbar-color: color-mix(in srgb, var(--ink) 18%, transparent) transparent; }
+[hidden] { display: none !important; }
+
+/* Layout. Rows sit in cards: lyric rows in the panel are .row too. */
+.card {
+  padding: var(--inset);
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--ink) 4%, transparent);
+}
+.card + .card { margin-top: 16px; }
+.card > * { margin-block: 0; }
+.card > * + * { margin-top: 12px; }
+.card-title { margin: 0; font-size: 16px; font-weight: 600; line-height: 1.4; color: var(--ink); }
+.title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.card > :is(.card-title, .title-row) + .row-hint { margin-top: 4px; }
+.card .row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 12px 0;
+}
+.card > .row:first-child, .card > :not(.row) + .row { padding-top: 0; }
+.card > .row:last-child { padding-bottom: 0; }
+.card > .row + .row { margin-top: 0; border-top: 1px solid color-mix(in srgb, var(--ink) 8%, transparent); }
+.card .row > :first-child { flex: 1 1 240px; min-width: 0; }
+.row-label { display: block; font-size: 14px; font-weight: 500; color: var(--ink); }
+.row-hint { margin: 4px 0 0; font-size: 13px; line-height: 1.55; color: var(--ink-2); }
+
+/* Buttons. */
+.btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 88px;
+  min-height: 32px;
+  margin: 0;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--r-control);
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color var(--t-fast) var(--ease-out);
+}
+.btn:hover { background: color-mix(in srgb, var(--ink) 12%, transparent); }
+.btn:active { background: color-mix(in srgb, var(--ink) 16%, transparent); }
+.btn-primary { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
+.btn-primary:hover { background: color-mix(in srgb, var(--accent) 88%, var(--ink)); }
+.btn-primary:active { background: color-mix(in srgb, var(--accent) 80%, var(--ink)); }
+.btn-quiet { min-width: 0; background: transparent; }
+.btn-quiet:hover { background: color-mix(in srgb, var(--ink) 8%, transparent); }
+.btn:disabled { background: color-mix(in srgb, var(--ink) 4%, transparent); color: var(--ink-3); cursor: default; }
+
+/* Segmented control: buttons with aria-pressed. The selected one is the
+   glass pill: --ink at 9% under an accent wash that fades out by 55%. */
+.seg {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 3px;
+  border-radius: calc(var(--r-control) + 3px);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 22%, transparent);
+}
+.seg > button {
+  appearance: none;
+  margin: 0;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: var(--r-control);
+  background: transparent;
+  color: var(--ink-2);
+  font: inherit;
+  font-size: 13px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out);
+}
+.seg > button:hover { background: color-mix(in srgb, var(--ink) 8%, transparent); color: var(--ink); }
+:is(.seg > button[aria-pressed="true"], .list-item:is([aria-current="page"], [aria-selected="true"], :has(> input:checked))) {
+  background:
+    linear-gradient(135deg, color-mix(in srgb, var(--accent) 20%, transparent), transparent 55%),
+    color-mix(in srgb, var(--ink) 9%, transparent);
+  color: var(--ink);
+}
+
+/* Switch: a checkbox with role="switch". */
+.switch {
+  appearance: none;
+  flex: none;
+  position: relative;
+  width: 36px;
+  height: 20px;
+  margin: 0;
+  border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--ink) 28%, transparent);
+  cursor: pointer;
+  transition: background-color var(--t-fast) var(--ease-out);
+}
+.switch::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--ink);
+  transition: transform var(--t-fast) var(--ease-out), background-color var(--t-fast) var(--ease-out);
+}
+.switch:checked { background: var(--accent); }
+.switch:checked::after { transform: translateX(16px); background: var(--accent-ink); }
+.switch:disabled { opacity: .5; cursor: default; }
+
+/* Text field. */
+.field {
+  width: 100%;
+  min-height: 36px;
+  margin: 0;
+  padding: 7px 12px;
+  border: 1px solid color-mix(in srgb, var(--ink) 22%, transparent);
+  border-radius: var(--r-control);
+  background: color-mix(in srgb, var(--ink) 4%, transparent);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+}
+.field::placeholder { color: var(--ink-2); opacity: 1; }
+
+/* Slider. The filled part follows --fill (a percentage the script sets). */
+.slider {
+  --fill: 50%;
+  appearance: none;
+  width: 100%;
+  height: 20px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.slider::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: var(--r-pill);
+  background: linear-gradient(to right, var(--accent) var(--fill), color-mix(in srgb, var(--ink) 16%, transparent) var(--fill));
+}
+.slider::-webkit-slider-thumb {
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  margin-top: -6px;
+  border-radius: 50%;
+  background: var(--ink);
+  box-shadow: 0 1px 3px color-mix(in srgb, var(--base) 60%, transparent);
+}
+
+/* Status chips: always a label, the colour only adds to it. */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 22px;
+  padding: 1px 10px;
+  border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--ink) 9%, transparent);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+:is(.chip-ok, .chip-warn, .chip-note)::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--chip);
+}
+.chip-ok { --chip: var(--ok); background: color-mix(in srgb, var(--ok) 16%, transparent); }
+.chip-warn { --chip: var(--warn); background: color-mix(in srgb, var(--warn) 16%, transparent); }
+.chip-note { --chip: var(--note); background: color-mix(in srgb, var(--note) 16%, transparent); }
+
+/* Colour swatch: the colour comes in as --swatch. */
+.swatch {
+  appearance: none;
+  width: 32px;
+  height: 32px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--swatch, var(--accent));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 22%, transparent);
+  cursor: pointer;
+}
+.swatch:is([aria-pressed="true"], [aria-checked="true"]) { box-shadow: 0 0 0 2px var(--base), 0 0 0 4px var(--ink); }
+
+/* File drop zone; data-over is set while a file is dragged over it. */
+.drop {
+  display: grid;
+  place-items: center;
+  gap: 8px;
+  min-height: 120px;
+  padding: var(--inset);
+  border: 1px dashed color-mix(in srgb, var(--ink) 22%, transparent);
+  border-radius: var(--r-well);
+  color: var(--ink-2);
+  font-size: 13px;
+  text-align: center;
+  transition: border-color var(--t-fast) var(--ease-out), background-color var(--t-fast) var(--ease-out);
+}
+.drop[data-over="true"] {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 9%, transparent);
+  color: var(--ink);
+}
+
+/* Popover and lists. On lyric surfaces glass.css gives popovers their glass. */
+.popover {
+  max-height: 360px;
+  overflow: auto;
+  padding: 8px;
+  border-radius: var(--r-well);
+  background: color-mix(in srgb, var(--ink) 6%, var(--base));
+  box-shadow: var(--shadow), inset 0 0 0 1px color-mix(in srgb, var(--ink) 12%, transparent);
+  color: var(--ink);
+}
+.list { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.list-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 36px;
+  padding: 8px 12px;
+  border-radius: var(--r-control);
+  color: var(--ink);
+  text-decoration: none;
+}
+.list-item:is(a, button, label, [tabindex]) { cursor: pointer; }
+.list-item:is(a, button, label, [tabindex]):hover { background: color-mix(in srgb, var(--ink) 8%, transparent); }
+.list-item > input[type="radio"] { flex: none; width: 16px; height: 16px; margin: 0; accent-color: var(--accent); }
+
+/* Save feedback next to a control. "Tersimpan" fades after a moment; each
+   new save flips data-pulse between a and b, which restarts the fade. An
+   error stays until the next save of that control. */
+.saved { color: var(--ok); font-size: 12px; }
+.saved[data-pulse="a"] { animation: inori-saved-a 2.6s var(--ease-out) forwards; }
+.saved[data-pulse="b"] { animation: inori-saved-b 2.6s var(--ease-out) forwards; }
+@keyframes inori-saved-a { 0%, 70% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes inori-saved-b { 0%, 70% { opacity: 1; } 100% { opacity: 0; } }
+.error { color: var(--warn); font-size: 13px; line-height: 1.5; }
+.card .row > .error { flex-basis: 100%; order: 1; }
+
+/* Focus: a soft accent glow instead of the default outline. */
+:is(.btn, .seg > button, .switch, .field, .slider, .list-item, .drop):focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 40%, transparent);
+}
+.field:focus-visible { border-color: var(--accent); }
+.swatch:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--base), 0 0 0 5px color-mix(in srgb, var(--accent) 60%, transparent); }
+
+/* The three-bar mark (original, reading, translation), tinted by the accent.
+   Its size is its font-size. */
+.mark {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: .1em;
+  width: 1em;
+  height: 1em;
+  flex: none;
+  border-radius: .28em;
+  background: color-mix(in srgb, var(--ink) 9%, transparent);
+  font-size: 48px;
+}
+.mark > span { display: block; height: .085em; border-radius: var(--r-pill); }
+.mark > span:nth-child(1) { width: .54em; background: var(--ink); }
+.mark > span:nth-child(2) { width: .44em; background: var(--accent); }
+.mark > span:nth-child(3) { width: .54em; background: var(--ink-3); }
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.btn, .seg > button, .switch, .switch::after, .drop) { transition: none; }
+}
+
+/* Forced colours (Windows contrast themes) drop box shadows and tinted
+   backgrounds, which carry focus and every chosen state here, so these
+   draw them again in system colours. */
+@media (forced-colors: active) {
+  :is(.btn, .seg > button, .switch, .field, .slider, .list-item, .drop, .swatch):focus-visible { outline: 2px solid Highlight; outline-offset: 2px; }
+  .btn { border: 1px solid ButtonText; }
+  .btn:disabled { border-color: GrayText; color: GrayText; }
+  .seg { border: 1px solid CanvasText; }
+  :is(.seg > button[aria-pressed="true"], .list-item:is([aria-current="page"], [aria-selected="true"], :has(> input:checked))) {
+    forced-color-adjust: none; background: Highlight; color: HighlightText;
+  }
+  .switch { forced-color-adjust: none; background: Canvas; border: 1px solid CanvasText; }
+  .switch::after { top: 2px; left: 2px; background: CanvasText; }
+  .switch:checked { background: Highlight; border-color: Highlight; }
+  .switch:checked::after { background: HighlightText; }
+  .switch:disabled { opacity: 1; border-color: GrayText; }
+  .switch:disabled::after { background: GrayText; }
+  .slider { forced-color-adjust: none; }
+  .slider::-webkit-slider-runnable-track { background: linear-gradient(to right, Highlight var(--fill), GrayText var(--fill)); }
+  .slider::-webkit-slider-thumb { background: CanvasText; box-shadow: none; border: 2px solid Canvas; }
+  .slider:disabled::-webkit-slider-runnable-track { background: GrayText; }
+  .slider:disabled::-webkit-slider-thumb { background: GrayText; }
+  /* A swatch shows its colour as it is, ringed when chosen. */
+  .swatch { forced-color-adjust: none; border: 1px solid CanvasText; }
+  .swatch:is([aria-pressed="true"], [aria-checked="true"]) { outline: 3px solid Highlight; outline-offset: 2px; }
+  .chip { border: 1px solid CanvasText; }
+  .drop[data-over="true"] { border-color: Highlight; }
+}

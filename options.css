@@ -1,0 +1,323 @@
+/* The settings page layout: the header with the language and
+   light/dark switches, the section nav on the left, one section at a time on
+   the right. Tampilan adds a third column, the live preview, which becomes a
+   220 px strip at the top under 1100 px. Controls come from components.css,
+   colours from the tokens. */
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; min-width: 320px; }
+
+.page {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 720px);
+  grid-template-areas: "head head" "nav main";
+  gap: 0 48px;
+  max-width: 1032px;
+  margin: 0 auto;
+  padding: 40px 32px 64px;
+}
+/* Tampilan is wider: its controls and the preview side by side. */
+.page:has(> .sections > [data-section="tampilan"]:not([hidden])) {
+  grid-template-columns: 200px minmax(0, 1fr);
+  max-width: 1360px;
+}
+
+.masthead {
+  grid-area: head;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 24px;
+  margin-bottom: 40px;
+}
+/* The tagline wraps before the switches drop to a line of their own. */
+.brand { flex: 1 1 320px; display: flex; align-items: center; gap: 16px; min-width: 0; }
+.brand h1 { margin: 0; font-size: 28px; font-weight: 600; line-height: 1.2; letter-spacing: -.02em; }
+.brand p { margin: 4px 0 0; font-size: 13px; color: var(--ink-2); }
+.page-switches { display: flex; flex-wrap: wrap; gap: 16px 24px; margin-left: auto; }
+.page-switch { display: grid; gap: 6px; justify-items: start; }
+.page-switch-label { display: flex; align-items: baseline; gap: 8px; font-size: 12px; color: var(--ink-2); }
+
+.nav { grid-area: nav; position: sticky; top: 24px; align-self: start; }
+.sections { grid-area: main; min-width: 0; }
+.section-head { margin-bottom: 20px; }
+.section-head h2 { margin: 0; font-size: 20px; font-weight: 600; line-height: 1.3; }
+.section-head p { margin: 4px 0 0; font-size: 13px; line-height: 1.55; color: var(--ink-2); }
+
+a { color: var(--accent); text-underline-offset: 3px; }
+a:focus-visible { outline: none; border-radius: 4px; box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 40%, transparent); }
+kbd, code {
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--ink) 9%, transparent);
+  color: var(--ink);
+  font: 12px/1.4 "Cascadia Mono", Consolas, monospace;
+}
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.stack { display: grid; gap: 8px; }
+.card ul { padding-left: 20px; }
+.card li + li { margin-top: 6px; }
+.status-line { font-size: 13px; line-height: 1.55; color: var(--ink-2); }
+.feedback:empty { display: none; }
+.provider-name { font-weight: 500; }
+.provider-hint { display: block; margin-top: 2px; font-size: 13px; color: var(--ink-2); }
+.stepper { display: inline-flex; align-items: center; gap: 4px; }
+.stepper .btn { min-width: 40px; }
+.stepper output { min-width: 48px; font-size: 13px; text-align: center; font-variant-numeric: tabular-nums; }
+.shortcuts { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 16px; }
+.shortcuts dt { font-size: 14px; }
+.shortcuts dd { margin: 0; font-size: 13px; color: var(--ink-2); text-align: right; }
+.release-date { font-size: 13px; color: var(--ink-2); }
+
+/* ------------------------------------------------------------- Tampilan */
+
+.look-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(340px, 420px);
+  gap: 24px;
+  align-items: start;
+}
+.look-controls { min-width: 0; }
+[data-mount]:empty { display: none; }
+
+/* Rows that only matter while a switch above them is on. */
+.look-group { padding-left: 16px; border-left: 2px solid color-mix(in srgb, var(--accent) 35%, transparent); }
+.look-group > .row + .row { border-top: 1px solid color-mix(in srgb, var(--ink) 8%, transparent); }
+.look-group-title { margin: 12px 0 0; color: var(--ink-2); font-size: 13px; }
+
+/* Theme swatches: a small lyric card in each theme's own colours (the
+   swatch carries --base, --accent and --ink of its theme), its name below. */
+.theme-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
+:is(.theme-option, .style-card) {
+  appearance: none;
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 6px 6px 8px;
+  border: 0;
+  border-radius: var(--r-well);
+  background: transparent;
+  color: var(--ink-2);
+  font: inherit;
+  font-size: 12px;
+  line-height: 1.35;
+  text-align: center;
+  cursor: pointer;
+  transition: background-color var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out);
+}
+:is(.theme-option, .style-card):hover { background: color-mix(in srgb, var(--ink) 6%, transparent); color: var(--ink); }
+:is(.theme-option, .style-card)[aria-pressed="true"] {
+  background:
+    linear-gradient(135deg, color-mix(in srgb, var(--accent) 20%, transparent), transparent 55%),
+    color-mix(in srgb, var(--ink) 9%, transparent);
+  color: var(--ink);
+  font-weight: 500;
+}
+:is(.theme-option, .style-card):focus-visible { outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 40%, transparent); }
+.theme-sample {
+  display: grid;
+  align-content: center;
+  gap: 5px;
+  height: 52px;
+  padding: 0 14px;
+  border-radius: var(--r-control);
+  background: var(--base);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 16%, transparent);
+}
+/* The three lines of a lyric: sung (accent, then ink), reading, translation. */
+.theme-sample::before, .theme-sample > span, .theme-sample::after { content: ""; display: block; height: 5px; border-radius: var(--r-pill); }
+.theme-sample::before { width: 78%; background: linear-gradient(to right, var(--accent) 58%, var(--ink) 58%); }
+.theme-sample > span { width: 56%; background: color-mix(in srgb, var(--accent) 70%, transparent); }
+.theme-sample::after { width: 66%; background: color-mix(in srgb, var(--ink) 45%, transparent); }
+.theme-option[aria-pressed="true"] .theme-sample { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 70%, transparent); }
+
+.theme-mine > .row-label { margin-bottom: 8px; }
+.card .theme-mine-list { padding-left: 0; }
+.card .theme-mine-list > li + li { margin-top: 4px; }
+.theme-mine-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  min-height: 44px;
+  padding: 6px 6px 6px 14px;
+  border-radius: var(--r-control);
+  background: color-mix(in srgb, var(--ink) 4%, transparent);
+}
+.theme-mine-name { min-width: 0; font-size: 14px; overflow-wrap: anywhere; }
+.theme-mine-row .actions { gap: 4px; }
+.theme-rename { display: grid; gap: 6px; flex: 1; padding: 4px 0; }
+.theme-rename .field { flex: 1 1 200px; width: auto; }
+.theme-rename .error { margin: 0; }
+
+/* Lanjutan: a fold for the glass details. */
+.fold { border-top: 1px solid color-mix(in srgb, var(--ink) 8%, transparent); }
+.fold > summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 0 4px;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 500;
+  list-style: none;
+  cursor: pointer;
+}
+.fold > summary::-webkit-details-marker { display: none; }
+.fold > summary::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform var(--t-fast) var(--ease-out);
+}
+.fold[open] > summary::before { transform: rotate(45deg); }
+.fold > summary:focus-visible { outline: none; border-radius: 6px; box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 40%, transparent); }
+.fold > .row + .row { border-top: 1px solid color-mix(in srgb, var(--ink) 8%, transparent); }
+
+/* A slider with its value and, for some, words at both ends. */
+.slider-field { display: flex; align-items: center; gap: 10px; flex: 1 1 240px; min-width: 200px; }
+.slider-field .slider { flex: 1 1 120px; min-width: 100px; }
+.slider-end { font-size: 12px; color: var(--ink-2); white-space: nowrap; }
+.slider-value { min-width: 40px; font-size: 13px; text-align: right; font-variant-numeric: tabular-nums; }
+
+.tint-choices { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.tint-choices .swatch { width: 28px; height: 28px; }
+
+/* Subtitle style cards: two words, one sung and one waiting, over a frame
+   that is bright on the left and dark on the right. Each sample carries the
+   tokens of its own style. */
+.style-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 8px; margin-top: 8px; }
+/* A wide lyric font (Segoe Print) stays inside its own card: the sample's
+   type shrinks with a narrow card, so both words always show. */
+.style-card { min-width: 0; container-type: inline-size; }
+.style-sample {
+  display: grid;
+  place-items: center;
+  height: 64px;
+  padding: 0 6px;
+  overflow: hidden;
+  border-radius: var(--r-control);
+  background: linear-gradient(to right, color-mix(in srgb, var(--ink) 90%, var(--accent)) 50%, var(--base) 50%);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 16%, transparent);
+  font: 600 min(16px, 9cqi)/1.2 var(--font-lyric-latin);
+  white-space: nowrap;
+}
+.style-line { padding: 3px 10px; border-radius: 9px; }
+.style-sung { color: var(--ink); }
+.style-unsung { color: var(--ink-unsung); }
+.subs-box .style-line {
+  background: color-mix(in srgb, var(--sub-box) calc(var(--sub-box-alpha) * 100%), transparent);
+  text-shadow: 0 1px 4px var(--sub-rim);
+}
+.subs-outline .style-line {
+  -webkit-text-stroke: var(--sub-stroke-1) var(--sub-outline);
+  paint-order: stroke fill;
+  text-shadow: 0 2px 6px var(--sub-rim);
+}
+:is(.subs-neon, .subs-neon-classic) .style-line {
+  -webkit-text-stroke: var(--sub-stroke-1) var(--sub-edge);
+  paint-order: stroke fill;
+  text-shadow: 0 0 .4em var(--sub-glow), 0 .06em .14em var(--sub-rim);
+}
+:is(.subs-neon, .subs-neon-classic) .style-sung { color: var(--sub-fill); }
+:is(.subs-neon, .subs-neon-classic) .style-unsung { color: var(--sub-fill-unsung); }
+.subs-glass .style-line {
+  background: color-mix(in srgb, var(--tint) var(--tint-mix), color-mix(in srgb, var(--base) 30%, transparent));
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ink) 24%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--ink) 12%, transparent);
+  backdrop-filter: blur(4px) saturate(1.4);
+  text-shadow: 0 1px 4px var(--sub-rim);
+}
+
+/* The preview: a card with the live lyrics over a sample backdrop. The stage
+   contains its paint and layout, so the caption, which is position: fixed on
+   a site, is placed inside the stage. */
+.look-preview {
+  position: sticky;
+  top: 24px;
+  display: grid;
+  grid-template-areas: "head" "stage" "tools";
+  gap: 12px;
+  padding: 16px;
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--ink) 4%, transparent);
+}
+.look-preview-head { grid-area: head; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; }
+.preview-title { margin: 0; font-size: 16px; font-weight: 600; line-height: 1.4; }
+.preview-stage {
+  grid-area: stage;
+  position: relative;
+  height: clamp(320px, calc(100vh - 240px), 520px);
+  overflow: hidden;
+  border-radius: var(--r-well);
+  background: var(--base);
+  contain: layout paint;
+}
+.preview-backdrop { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.preview-stage > .preview-panel { position: absolute; inset: 16px; width: auto; max-width: none; }
+.preview-stage > .preview-subs { --inori-subs-left: 50%; --inori-subs-bottom: 28px; --inori-subs-width: calc(100% - 24px); }
+.preview-tools { grid-area: tools; display: grid; gap: 10px; }
+.preview-tool { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+label.preview-tool { cursor: pointer; }
+.preview-tool-label { font-size: 13px; color: var(--ink-2); }
+.preview-note { margin: 0; }
+
+/* Under 1100 px the preview is a strip that stays at the top while the
+   controls scroll under it: the stage on the left, its choices beside it. */
+@media (max-width: 1099px) {
+  .look-layout { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .look-preview {
+    order: -1;
+    top: 0;
+    z-index: 2;
+    height: 220px;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-areas: "stage head" "stage tools";
+    gap: 8px 16px;
+    padding: 10px;
+    border-radius: 0 0 20px 20px;
+    background: color-mix(in srgb, var(--ink) 5%, var(--base));
+    box-shadow: var(--shadow);
+  }
+  .look-preview-head { flex-direction: column; align-items: flex-start; }
+  .preview-title { display: none; }
+  .preview-stage { height: auto; }
+  .preview-stage > .preview-panel { inset: 10px auto 10px 50%; width: min(380px, calc(100% - 20px)); translate: -50% 0; }
+  .preview-stage > .preview-subs { --inori-subs-bottom: 16px; }
+  .preview-tools { align-content: start; gap: 8px; }
+  .preview-tool { flex-direction: column; align-items: flex-start; gap: 4px; }
+  label.preview-tool { flex-direction: row; align-items: center; gap: 8px; }
+  .preview-note { display: none; }
+}
+
+@media (max-width: 760px) {
+  .page { grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "nav" "main"; padding: 24px 16px 48px; }
+  .page:has(> .sections > [data-section="tampilan"]:not([hidden])) { grid-template-columns: minmax(0, 1fr); }
+  .masthead { margin-bottom: 24px; }
+  .page-switches { margin-left: 0; }
+  .nav { position: static; margin-bottom: 24px; }
+  .nav .list { flex-direction: row; overflow-x: auto; scrollbar-width: thin; padding-bottom: 4px; }
+  .nav .list-item { white-space: nowrap; }
+  /* The strip keeps its stage; the choices share one scrolling row above it. */
+  .look-preview { grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "head tools" "stage stage"; }
+  .preview-tools { display: flex; overflow-x: auto; scrollbar-width: thin; }
+  .preview-tool, label.preview-tool { flex: none; flex-direction: row; align-items: center; }
+  .preview-tool-label { white-space: nowrap; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.theme-option, .style-card, .fold > summary::before) { transition: none; }
+}
+
+/* Forced colours: the chosen theme and style get the system highlight,
+   since their pill and focus glow are dropped (components.css). The
+   miniature samples keep their own colours. */
+@media (forced-colors: active) {
+  :is(.theme-option, .style-card) { border: 1px solid CanvasText; }
+  :is(.theme-option, .style-card)[aria-pressed="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; border-color: Highlight; }
+  :is(.theme-option, .style-card):focus-visible { outline: 2px solid Highlight; outline-offset: 2px; }
+  .theme-sample { forced-color-adjust: none; }
+}

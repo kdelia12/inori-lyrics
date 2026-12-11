@@ -1,0 +1,127 @@
+{
+  "manifest_version": 3,
+  "name": "__MSG_extName__",
+  "description": "__MSG_extDescription__",
+  "default_locale": "en",
+  "version": "0.7.3",
+  "minimum_chrome_version": "140",
+  "icons": {"16": "icon-16.png", "32": "icon-32.png", "48": "icon-48.png", "128": "icon-128.png"},
+  "permissions": [
+    "storage",
+    "scripting",
+    "unlimitedStorage"
+  ],
+  "host_permissions": [
+    "https://www.youtube.com/*",
+    "https://music.youtube.com/*",
+    "https://open.spotify.com/*",
+    "https://soundcloud.com/*",
+    "https://lrclib.net/*",
+    "https://translate.googleapis.com/*",
+    "https://api.deepseek.com/*",
+    "https://lyricsplus.prjktla.my.id/*",
+    "https://unison.boidu.dev/*",
+    "https://itunes.apple.com/*",
+    "https://lyrics.paxsenix.org/*",
+    "https://genius.com/*",
+    "http://127.0.0.1/*"
+  ],
+  "optional_host_permissions": [
+    "https://*/*",
+    "http://localhost/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "__MSG_actionTitle__"
+  },
+  "commands": {
+    "toggle-lyrics": {
+      "suggested_key": { "default": "Alt+L" },
+      "description": "__MSG_commandToggleLyrics__"
+    },
+    "lyrics-later": {
+      "suggested_key": { "default": "Alt+Comma" },
+      "description": "__MSG_commandLyricsLater__"
+    },
+    "lyrics-sooner": {
+      "suggested_key": { "default": "Alt+Period" },
+      "description": "__MSG_commandLyricsSooner__"
+    },
+    "toggle-research": {
+      "suggested_key": { "default": "Alt+R" },
+      "description": "__MSG_commandToggleResearch__"
+    }
+  },
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": true
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.youtube.com/*",
+        "https://music.youtube.com/*"
+      ],
+      "js": [
+        "page.js"
+      ],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "matches": [
+        "https://www.youtube.com/*",
+        "https://music.youtube.com/*"
+      ],
+      "js": [
+        "shared/i18n.js",
+        "shared/settings.js",
+        "shared/sites.js",
+        "shared/look.js",
+        "core.js",
+        "vendor/liquidglass/glass-renderer.js",
+        "content/base.js",
+        "content/sites/index.js",
+        "content/sites/youtube.js",
+        "content/sites/spotify.js",
+        "content/sites/soundcloud.js",
+        "content/media-bridge.js",
+        "content/appearance.js",
+        "content/fonts.js",
+        "content/glass.js",
+        "content/glass3d.js",
+        "content/auto-colour.js",
+        "content/panel.js",
+        "content/layout.js",
+        "content/menu.js",
+        "research.js",
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "tokens.css",
+        "components.css",
+        "glass.css",
+        "content.css",
+        "research.css",
+        "fonts/*"
+      ],
+      "matches": [
+        "https://www.youtube.com/*",
+        "https://music.youtube.com/*",
+        "https://open.spotify.com/*",
+        "https://soundcloud.com/*"
+      ]
+    }
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'; connect-src 'self' https: http://localhost:* http://127.0.0.1:*"
+  },
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAzMhOG+GTNe2exCsXmQ3/8+mzkTAJ5rGa2CjIPXMGj2Tce0a5wz07b9yn7KDwe/5gi8rHYNVQtb/bZZ35ISKKW28uG3EvPnbJNrSYCjlrc+PQGaAUbkajHJFuMJedk3jDEexjFXLgCREp8GRo8ukXAajKGIpMN6r7yplW7hx0ZtWqSrMrRV1gZa4ZPwjwXqFBn7HNuRk2yz54IqjyHkKTeW14KXy4GtoIotkTkeAgny51qUhBo7r4r2LDZqr9FU2+9HgOiGeNhupEuyuj6YyLTKR8xm83iB1gbwk/bUdHqFFHd6cN/c9fh2xvTEPPqvg/K4CdzYPcN+F3SqiiQKggMwIDAQAB"
+}

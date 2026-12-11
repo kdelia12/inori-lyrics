@@ -1,0 +1,55 @@
+# Only the extension itself, its README and its license are published.
+# Everything else is ignored unless it is listed here.
+/*
+!/.gitignore
+!/.github/
+!/LICENSE
+!/README.md
+!/README.id.md
+!/THIRD_PARTY_NOTICES.txt
+!/manifest.json
+!/background.js
+!/content.js
+!/core.js
+!/page.js
+!/page-media.js
+!/research.js
+!/welcome.js
+!/components.css
+!/content.css
+!/glass.css
+!/options.css
+!/research.css
+!/tokens.css
+!/welcome.css
+!/options.html
+!/welcome.html
+!/icon-*.png
+!/_locales/
+!/content/
+!/fonts/
+!/options/
+!/shared/
+!/vendor/
+!/worker/
+
+# .github holds only the README media.
+/.github/*
+!/.github/media/
+
+# Never, at any depth: keys, local config, tests, build output.
+embedded-key.json
+private-bridge.json
+*.pem
+*.key
+.env*
+*.zip
+*.crx
+*.log
+tests/
+test/
+*.test.*
+*.check.*
+node_modules/
+.DS_Store
+Thumbs.db
