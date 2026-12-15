@@ -18,6 +18,20 @@
   return deepFreeze({
     entries: [
       {
+        version: '0.7.4',
+        date: '2026-12-15',
+        id: [
+          'Kaca sekarang lebih bening. Seberapa beningnya diatur lewat Kebeningan di Tampilan.',
+          'Warna lirik dan warna utama bisa diganti langsung dari Tampilan, di panel dan di toolbar subtitle. Pilihanmu disimpan sebagai tema sendiri.',
+          'Tulisan di toolbar subtitle sekarang ikut warna utama, dan toolbar-nya tetap terbaca di atas video yang terang.',
+        ],
+        en: [
+          'The glass is clearer now. Set how clear it is with Clarity in Appearance.',
+          'The lyric colour and the main colour can be changed right from Appearance, in the panel and in the subtitle toolbar. Your pick is saved as a theme of your own.',
+          'The subtitle toolbar now uses the main colour, and stays readable over bright video.',
+        ],
+      },
+      {
         version: '0.7.3',
         date: '2026-12-11',
         id: [

@@ -6,7 +6,7 @@
   'use strict';
   const W = self.InoriWorker;
   const Core = self.InoriYouTubeCore;
-  const BUILD = '0.7.3';
+  const BUILD = '0.7.4';
   const SESSION_KEY = /^glass:[A-Za-z0-9:._-]{1,100}$/;
   const OPTIONS_HASH = /^#[a-z-]{1,32}$/;
   const COMMANDS = ['toggle-lyrics', 'lyrics-later', 'lyrics-sooner', 'toggle-research'];

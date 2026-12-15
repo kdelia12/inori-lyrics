@@ -279,6 +279,14 @@ svg { width: 18px; height: 18px; display: block; flex: none; }
 .auto-colour .theme-dot::after { content: ""; position: absolute; right: -3px; bottom: -3px; width: 11px; height: 11px; border-radius: 50%; background: var(--seed-dot, var(--accent)); box-shadow: 0 0 0 2px var(--base); }
 .auto-colour.no-seed .theme-dot::after { content: none; }
 .theme-name { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* The Warna row: a line of colour dots (--swatch) per colour, named above it. */
+.look-colours { display: grid; gap: 8px; }
+.look-rows > .look-label:has(+ .look-colours) { padding-top: 0; }
+.colour-picks { display: grid; gap: 4px; min-width: 0; }
+.colour-dots { display: flex; flex-wrap: wrap; gap: 5px; min-width: 0; padding: 4px; }
+.colour-dot { flex: none; width: 18px; height: 18px; padding: 0; border-radius: 50%; background: var(--swatch); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--base) 35%, transparent); transition: box-shadow var(--t-fast); }
+.colour-dot[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--base), 0 0 0 4px var(--ink); }
+.colour-dot:disabled { cursor: default; opacity: .35; }
 .switch-row { display: inline-flex; align-items: center; gap: 8px; justify-self: start; font-size: 13px; color: var(--ink); cursor: pointer; }
 /* The song's own colour under the switch: pin it, or choose it on the hue
    strip, whose stops (--hues) and thumb (--hue) panel.js computes. */
@@ -407,13 +415,14 @@ svg { width: 18px; height: 18px; display: block; flex: none; }
 :host(.capsule-on) .capsule { visibility: visible; opacity: 1; transition: opacity var(--t-fast) var(--ease-out); }
 :host(.capsule-below) .capsule { bottom: auto; top: calc(100% + 8px); }
 :host(:not(.subs)) :is(.capsule, .capsule-popover) { display: none; }
-.capsule-button { display: inline-flex; align-items: center; gap: 4px; height: 28px; min-width: 28px; padding: 0 10px; border-radius: var(--r-pill); color: var(--ink-2); font-weight: 600; transition: background-color var(--t-fast), color var(--t-fast); }
+.capsule-button { display: inline-flex; align-items: center; gap: 4px; height: 28px; min-width: 28px; padding: 0 10px; border-radius: var(--r-pill); color: var(--accent); font-weight: 600; transition: background-color var(--t-fast), color var(--t-fast); }
 .capsule-button:hover { background: color-mix(in srgb, var(--ink) 10%, transparent); color: var(--ink); }
 .capsule-button[aria-expanded="true"] { background: var(--selected); color: var(--ink); }
 .capsule-button svg { width: 14px; height: 14px; }
-/* The Waktu button, like the Waktu tool, is in the accent while an offset is
-   in force; a capsule short of room (panel.js) shows only its icon. */
-.capsule-button.has-value { color: var(--accent); }
+/* The capsule's names are in the accent, so the Waktu button marks an offset
+   in force with an accent well; a capsule short of room (panel.js) shows only
+   its icon. */
+.capsule-button.has-value { background: color-mix(in srgb, var(--accent) 22%, transparent); }
 .time-name { font-variant-numeric: tabular-nums; }
 .time-button svg, .compact .time-name { display: none; }
 .compact .time-button { padding: 0 7px; }
@@ -471,7 +480,8 @@ svg { width: 18px; height: 18px; display: block; flex: none; }
   }
   .tool[aria-pressed="true"] svg, .tool.has-value, .capsule-button.has-value { color: inherit; }
   .menu-item[aria-checked="true"]::after { forced-color-adjust: none; background: HighlightText; }
-  .theme-dot { forced-color-adjust: none; border: 1px solid CanvasText; }
+  .theme-dot, .colour-dot { forced-color-adjust: none; border: 1px solid CanvasText; }
+  .colour-dot[aria-pressed="true"] { outline: 2px solid Highlight; outline-offset: 2px; }
   .sheet, .menu, .capsule-popover { border: 1px solid CanvasText; }
   .resize-handle::before { border-color: CanvasText; }
 }

@@ -47,6 +47,10 @@
   const KNOB = new Set(['panel', 'dock']);
   const NO_LENS = new Set(['pip']);
   const FLOOR_KIND = Object.freeze({ annotations: 'annotations', menu: 'menu', popover: 'menu' });
+  // Controls stay readable over any backdrop: Kebeningan clears the lyric
+  // surfaces only, not the capsules (subtitle toolbar, closed panel), their
+  // popovers or the menu.
+  const CONTROLS = new Set(['capsule', 'popover', 'menu']);
   // Assumed backdrop luminances: page imagery, a frame that reads
   // as all zero while playing, and a video that is not sampled. Imagery is
   // a picture we cannot read, so it takes the unknown frame's 0.8 rather
@@ -999,12 +1003,13 @@
       return;
     }
     const { lb, busy } = legibility(samples, Look.parseHex(look.palette.base));
-    const alpha = inBox ? Look.boxAlpha(look.subs.boxFloor * 100, lb, look.palette, primary())
-      : Look.scrimAlpha(lb, { userFloor: look.glass.dimFloor, surfaceFloor: Look.SURFACE_FLOORS[FLOOR_KIND[entry.surface] ?? 'lyrics'],
-        primary: primary(), palette: look.palette });
+    const alpha = inBox ? Math.max(Look.boxAlpha(look.subs.boxFloor * 100, lb, look.palette, primary()), Math.min(Look.SCRIM_CAP, busy))
+      : Look.scrimAlpha(lb, { cap: CONTROLS.has(entry.surface) ? Look.SCRIM_CAP : Look.clarityCap(look.glass.clarity), busy,
+        userFloor: look.glass.dimFloor,
+        surfaceFloor: Look.SURFACE_FLOORS[FLOOR_KIND[entry.surface] ?? 'lyrics'], primary: primary(), palette: look.palette });
     entry.lb = lb;
     entry.busy = busy;
-    smooth(entry, alphaStep(Math.max(alpha, Math.min(Look.SCRIM_CAP, busy))));
+    smooth(entry, alphaStep(alpha));
   }
 
   // Only --scrim on the scrim (or --sub-box-alpha under a Kotak caption)

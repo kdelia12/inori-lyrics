@@ -86,66 +86,28 @@
     },
   });
 
-  const MAX_THEMES = 12;
   const NAME_LIMIT = 24;
   const SWATCHES = 12;
   // Far beyond any screen's colours: lchToHex brings it to the gamut's edge.
   const GAMUT_PROBE = 150;
-  // The L* each role is drawn at from the strip and the made swatches, and
-  // the vividness of those swatches. The glass base is a
-  // hue at the lightness and chroma look.js gives a custom base.
-  const ROLES = Object.freeze({
-    accent: Object.freeze({ tone: 80, chroma: 40 }),
-    reading: Object.freeze({ tone: 80, chroma: 40 }),
-    ink: Object.freeze({ tone: 96, chroma: 8 }),
-    translation: Object.freeze({ tone: 83, chroma: 12 }),
-    tint: Object.freeze({ tone: 70, chroma: 40, none: true }),
-    subFill: Object.freeze({ tone: 96, chroma: 10 }),
-    subEdge: Object.freeze({ tone: 30, chroma: 50 }),
-    subGlow: Object.freeze({ tone: 62, chroma: 85, none: true }),
-    baseHue: Object.freeze({ tone: 5, chroma: 6, hueOnly: true }),
-  });
-  // The colours settings.look.custom requires; the others fall back to the base theme.
-  const REQUIRED = Object.freeze(['accent', 'ink', 'reading', 'subFill', 'subEdge']);
-  // The glass base is too dark to tell hues apart, so its swatches and strip
-  // show each hue as a main colour would have it.
-  const HUE_DISPLAY = ROLES.accent;
+  // The colours, their swatches and the draft rules are InoriLook's
+  // (custom themes), shared with the panel's Tampilan.
+  const ROLES = Look.COLOUR_ROLES;
   const HINTS = Object.freeze({ accent: 'hint.accent', tint: 'hint.tint', baseHue: 'hint.baseHue' });
   const CODE = /^#?(?:[0-9a-f]{3}|[0-9a-f]{6})$/i;
-  // The id a draft is drawn under while all twelve places are taken.
-  const DRAFT_ID = 'draft';
 
   const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
   const parentOf = base => Object.hasOwn(Look.THEMES, base) ? Look.THEMES[base] : Look.THEMES.inori;
   const pick = (palette, roles) => Object.fromEntries(roles.map(role => [role, palette[role]]));
   const themeName = theme => theme.name[I18n.lang()] ?? theme.name.id;
 
-  // A role's colour in a theme; null for "none".
-  function themeColour(theme, role) {
-    if (role === 'tint') return theme.tint.color;
-    if (role === 'subGlow') return theme.palette.subGlow ? theme.palette.subGlow.color : null;
-    return theme.palette[role] ?? null;
-  }
-
   /* ----------------------------------------------------------- the rules */
 
-  // A colour from a swatch or the strip: a failing one becomes the nearest passing one.
+  // A colour from the strip: a failing one becomes the nearest passing one.
   const passing = (role, hex) => Look.guardColor(role, hex).adjusted;
   const hues = count => Array.from({ length: count }, (_, index) => index * 360 / count);
   const maxChroma = (tone, hue) => Look.hexToLch(Look.lchToHex(tone, GAMUT_PROBE, hue)).c;
-
-  const hueColour = hue => Look.lchToHex(HUE_DISPLAY.tone, HUE_DISPLAY.chroma, hue);
-  // Twelve choices per role: the built-in themes' own, then hues around the
-  // circle at the role's lightness. { value, hex }: value is what is stored
-  // (a code, or a hue for the glass base), hex what the swatch shows.
-  function swatches(role) {
-    const spec = ROLES[role];
-    if (spec.hueOnly) return hues(SWATCHES).map(hue => ({ value: hue, hex: hueColour(hue) }));
-    const own = [...new Set(Object.values(Look.THEMES).map(theme => themeColour(theme, role)).filter(Boolean)
-      .map(hex => passing(role, hex)))];
-    const made = hues(SWATCHES - own.length).map(hue => passing(role, Look.lchToHex(spec.tone, spec.chroma, hue)));
-    return [...new Set([...own, ...made])].slice(0, SWATCHES).map(hex => ({ value: hex, hex }));
-  }
+  const hueColour = Look.hueColour;
 
   // The strip: a hue, and a vividness from grey (0) to the most
   // the screen shows at the role's lightness (100).
@@ -171,56 +133,33 @@
     return { valid: true, hex, ok, adjusted: ok ? null : adjusted };
   }
 
-  function freeId(custom) {
-    for (let n = 1; n <= MAX_THEMES; n++) if (!custom.some(entry => entry.id === 'c' + n)) return 'c' + n;
-    return null;
-  }
-  function defaultName(custom) {
-    for (let n = 1; ; n++) {
-      const name = e('defaultName', { n });
-      if (!custom.some(entry => entry.name === name)) return name;
-    }
-  }
+  const defaultName = custom => Look.unusedThemeName(custom, n => e('defaultName', { n }));
   const cleanName = text => String(text ?? '').replace(/\s+/g, ' ').trim().slice(0, NAME_LIMIT);
 
-  // What the editor holds: the base theme, the chosen colours, and whether
-  // the reading colour still follows the main one. id null: a new theme
-  // with no place left.
-  function draftFrom(look, id) {
-    const custom = look.custom;
-    const editing = id ? custom.find(entry => entry.id === id) ?? null : null;
-    const source = editing ?? custom.find(entry => entry.id === look.theme) ?? null;
-    const base = source ? source.base : Object.hasOwn(Look.THEMES, look.theme) ? look.theme : 'inori';
-    const colors = source ? { ...source.colors } : pick(parentOf(base).palette, REQUIRED);
-    return { id: editing ? editing.id : freeId(custom), name: editing ? editing.name : defaultName(custom), base, colors,
-      linked: colors.reading === colors.accent, saved: !!editing };
-  }
-
-  function setColour(draft, role, value) {
-    const colors = { ...draft.colors, [role]: value };
-    if (role === 'accent' && draft.linked) colors.reading = value;
-    return { ...draft, colors, linked: role === 'reading' ? false : draft.linked };
-  }
+  // What the editor holds (Look.themeDraft): id null is a new theme with no
+  // place left.
+  const draftFrom = (look, id) => Look.themeDraft(look, id, defaultName(look.custom));
+  const setColour = Look.draftColour;
   // Back to the base theme's colour; the reading colour follows the main one again.
   function resetColour(draft, role) {
     const colors = { ...draft.colors };
-    if (REQUIRED.includes(role)) colors[role] = parentOf(draft.base).palette[role];
+    if (Look.CUSTOM_REQUIRED.includes(role)) colors[role] = parentOf(draft.base).palette[role];
     else delete colors[role];
     const linked = role === 'reading' || draft.linked;
     if (linked) colors.reading = colors.accent;
     return { ...draft, colors, linked };
   }
   function resetAll(draft) {
-    const colors = pick(parentOf(draft.base).palette, REQUIRED);
+    const colors = pick(parentOf(draft.base).palette, Look.CUSTOM_REQUIRED);
     return { ...draft, colors, linked: colors.reading === colors.accent };
   }
   function changed(draft, role) {
     if (role === 'reading') return !draft.linked;
     if (!Object.hasOwn(draft.colors, role)) return false;
-    return role === 'baseHue' || draft.colors[role] !== themeColour(parentOf(draft.base), role);
+    return role === 'baseHue' || draft.colors[role] !== Look.themeColour(parentOf(draft.base), role);
   }
 
-  const entryOf = draft => ({ id: draft.id ?? DRAFT_ID, name: draft.name, base: draft.base, colors: { ...draft.colors } });
+  const entryOf = Look.draftEntry;
   // The theme as the draft makes it, and each role's colour in it (null: none).
   function shown(draft) {
     const entry = entryOf(draft);
@@ -231,12 +170,7 @@
     return { theme, colours };
   }
 
-  // The settings patch that keeps the draft: in place, or added and chosen.
-  function savePatch(look, draft) {
-    const entry = entryOf(draft);
-    const custom = draft.saved ? look.custom.map(item => item.id === entry.id ? entry : item) : [...look.custom, entry];
-    return { look: draft.saved ? { custom } : { custom, theme: entry.id } };
-  }
+  const savePatch = Look.draftPatch;
 
   /* ------------------------------------------------------------ the page */
 
@@ -351,7 +285,7 @@
       const spec = ROLES[role];
       picker.setAttribute('aria-label', e('role.' + role));
       const current = shown(draft).colours[role];
-      swatchGroup.replaceChildren(...swatches(role).map(({ value, hex }) => {
+      swatchGroup.replaceChildren(...Look.colourSwatches(role).map(({ value, hex }) => {
         const name = spec.hueOnly ? e('hueSwatch', { degrees: value }) : e('swatch', { code: hex.toUpperCase() });
         const swatch = el('button', { type: 'button', className: 'swatch', 'data-value': value, 'aria-pressed': 'false',
           'aria-label': name, title: name, onclick: () => choose(setColour(draft, role, value), true) });
@@ -538,8 +472,7 @@
   }
 
   root.InoriColourEditor = Object.freeze({
-    ROLES, swatches, fromStrip, stripOf, typed, draftFrom, setColour, resetColour, resetAll, changed, shown, savePatch,
-    freeId, defaultName, cleanName,
+    fromStrip, stripOf, typed, draftFrom, resetColour, resetAll, changed, shown, defaultName, cleanName,
   });
   root.InoriOptions?.mount('theme-editor', render);
 })(globalThis);

@@ -576,12 +576,18 @@
     }
     return needed;
   }
-  // α = min(cap, max(userFloor, surfaceFloor, αneeded)). A surface floor above
-  // the cap (Pekat, 0.9) is that surface's fixed opacity and wins.
-  function scrimAlpha(Lb, { cap = SCRIM_CAP, userFloor = 0, surfaceFloor = 0, primary = 'original', palette } = {}) {
-    const floor = Math.max(number(userFloor, 0), number(surfaceFloor, 0));
-    return Math.min(Math.max(cap, number(surfaceFloor, 0)), Math.max(floor, scrimNeeded(Lb, palette, primary).alpha));
+  // α = min(top, max(userFloor, surfaceFloor, busy, αneeded)). cap is what
+  // Kebeningan allows (clarityCap); the floors still win over it: Kaca lebih
+  // gelap up to SCRIM_CAP, and a surface floor (a menu's, or Pekat's fixed 0.9)
+  // whole.
+  function scrimAlpha(Lb, { cap = SCRIM_CAP, userFloor = 0, surfaceFloor = 0, busy = 0, primary = 'original', palette } = {}) {
+    const user = number(userFloor, 0), surface = number(surfaceFloor, 0);
+    const top = Math.max(cap, Math.min(SCRIM_CAP, user), surface);
+    return Math.min(top, Math.max(user, surface, number(busy, 0), scrimNeeded(Lb, palette, primary).alpha));
   }
+  // The most scrim Kebeningan (0 darkest, 100 clear) lets over a bright or
+  // busy backdrop: SCRIM_CAP at 0, none at 100.
+  const clarityCap = clarity => SCRIM_CAP * (1 - clamp(number(clarity, 50), 0, 100) / 100);
   // One step of the scrim towards its target, at any cadence (dtMs since the
   // last step; heldMs how long the target has stayed below `previous`). It
   // rises at the rate of a full change in 300 ms; it falls at the rate of a
@@ -759,7 +765,7 @@
     return {
       theme, palette, tokens,
       glass: {
-        level, strength: clamp(number(glass.strength, 60), 0, 100),
+        level, strength: clamp(number(glass.strength, 60), 0, 100), clarity: clamp(number(glass.clarity, 50), 0, 100),
         frost: saver ? 0 : clamp(number(glass.frost, 15), 0, 100),
         tint, dimFloor: clamp(number(glass.dimFloor, 0), 0, 60) / 100,
         backdrop: BACKDROPS.includes(glass.backdrop) ? glass.backdrop : 'auto',
@@ -805,10 +811,100 @@
     };
   }
 
+  /* --------------------------------------------------------- custom themes */
+
+  // The colours of a custom theme ("Buat tema sendiri", and the Warna row of
+  // the panel's Tampilan): the L* each is drawn at from a hue, the
+  // vividness of its made swatches, and whether it may be none. The glass
+  // base is a hue at the lightness and chroma of a custom base.
+  const COLOUR_ROLES = Object.freeze({
+    accent: Object.freeze({ tone: 80, chroma: 40 }),
+    reading: Object.freeze({ tone: 80, chroma: 40 }),
+    ink: Object.freeze({ tone: 96, chroma: 8 }),
+    translation: Object.freeze({ tone: 83, chroma: 12 }),
+    tint: Object.freeze({ tone: 70, chroma: 40, none: true }),
+    subFill: Object.freeze({ tone: 96, chroma: 10 }),
+    subEdge: Object.freeze({ tone: 30, chroma: 50 }),
+    subGlow: Object.freeze({ tone: 62, chroma: 85, none: true }),
+    baseHue: Object.freeze({ tone: 5, chroma: 6, hueOnly: true }),
+  });
+  // The colours settings.look.custom requires; the others fall back to the base theme.
+  const CUSTOM_REQUIRED = Object.freeze(['accent', 'ink', 'reading', 'subFill', 'subEdge']);
+  const MAX_CUSTOM_THEMES = 12;
+  const COLOUR_SWATCHES = 12;
+  // The id a draft is drawn under while all twelve places are taken.
+  const DRAFT_ID = 'draft';
+  const parentTheme = base => Object.hasOwn(THEMES, base) ? THEMES[base] : THEMES.inori;
+  const pickColours = (palette, roles) => Object.fromEntries(roles.map(role => [role, palette[role]]));
+
+  // A role's colour in a theme; null for "none".
+  function themeColour(theme, role) {
+    if (role === 'tint') return theme.tint.color;
+    if (role === 'subGlow') return theme.palette.subGlow ? theme.palette.subGlow.color : null;
+    return theme.palette[role] ?? null;
+  }
+  // The glass base is too dark to tell hues apart, so a hue shows as a main
+  // colour would have it.
+  const hueColour = hue => lchToHex(COLOUR_ROLES.accent.tone, COLOUR_ROLES.accent.chroma, hue);
+  // Twelve choices per role: the built-in themes' own, then hues around the
+  // circle at the role's lightness, each passing guardColor. { value, hex }:
+  // value is what is stored (a code, or a hue for the glass base), hex what
+  // the swatch shows.
+  function colourSwatches(role) {
+    const spec = COLOUR_ROLES[role];
+    const hues = count => Array.from({ length: count }, (_, index) => index * 360 / count);
+    if (spec.hueOnly) return hues(COLOUR_SWATCHES).map(hue => ({ value: hue, hex: hueColour(hue) }));
+    const passing = hex => guardColor(role, hex).adjusted;
+    const own = [...new Set(Object.values(THEMES).map(theme => themeColour(theme, role)).filter(Boolean).map(passing))];
+    const made = hues(COLOUR_SWATCHES - own.length).map(hue => passing(lchToHex(spec.tone, spec.chroma, hue)));
+    return [...new Set([...own, ...made])].slice(0, COLOUR_SWATCHES).map(hex => ({ value: hex, hex }));
+  }
+
+  // The first free custom theme id, null when all twelve are taken.
+  function freeThemeId(custom) {
+    for (let n = 1; n <= MAX_CUSTOM_THEMES; n++) if (!custom.some(entry => entry.id === 'c' + n)) return 'c' + n;
+    return null;
+  }
+  // The first of nameOf(1), nameOf(2), … no custom theme is called.
+  function unusedThemeName(custom, nameOf) {
+    for (let n = 1; ; n++) {
+      const name = nameOf(n);
+      if (!custom.some(entry => entry.name === name)) return name;
+    }
+  }
+
+  // A custom theme being made: the base theme, the chosen colours, and
+  // whether the reading colour still follows the main one. id names the
+  // custom theme to edit; else a new one starts from the theme in use,
+  // under the name given, with id null when there is no place left.
+  function themeDraft(look, id, name) {
+    const custom = look.custom;
+    const editing = id ? custom.find(entry => entry.id === id) ?? null : null;
+    const source = editing ?? custom.find(entry => entry.id === look.theme) ?? null;
+    const base = source ? source.base : Object.hasOwn(THEMES, look.theme) ? look.theme : 'inori';
+    const colors = source ? { ...source.colors } : pickColours(parentTheme(base).palette, CUSTOM_REQUIRED);
+    return { id: editing ? editing.id : freeThemeId(custom), name: editing ? editing.name : name, base, colors,
+      linked: colors.reading === colors.accent, saved: !!editing };
+  }
+  function draftColour(draft, role, value) {
+    const colors = { ...draft.colors, [role]: value };
+    if (role === 'accent' && draft.linked) colors.reading = value;
+    return { ...draft, colors, linked: role === 'reading' ? false : draft.linked };
+  }
+  const draftEntry = draft => ({ id: draft.id ?? DRAFT_ID, name: draft.name, base: draft.base, colors: { ...draft.colors } });
+  // The settings patch that keeps the draft: in place, or added and chosen.
+  function draftPatch(look, draft) {
+    const entry = draftEntry(draft);
+    const custom = draft.saved ? look.custom.map(item => item.id === entry.id ? entry : item) : [...look.custom, entry];
+    return { look: draft.saved ? { custom } : { custom, theme: entry.id } };
+  }
+
   return Object.freeze({
     THEMES, NEON_CLASSIC, SURFACE_FLOORS, SCRIM_CAP, SCRIM_DYNAMICS,
     parseHex, normalizeHex, rgbToHex, luminance, contrast, hexToLab, hexToLch, lchToHex, tone,
     themeFor, derive, resolveLook, resolvePage, guardColor, seedFromPixels, seedChanged,
-    glassParams, lensProfile, tintMatrix, scrimNeeded, scrimAlpha, scrimStep, boxAlpha,
+    glassParams, lensProfile, tintMatrix, scrimNeeded, scrimAlpha, clarityCap, scrimStep, boxAlpha,
+    COLOUR_ROLES, CUSTOM_REQUIRED, themeColour, hueColour, colourSwatches, freeThemeId, unusedThemeName,
+    themeDraft, draftColour, draftEntry, draftPatch,
   });
 });

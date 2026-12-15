@@ -73,7 +73,7 @@
     look: {
       v: 1, theme: 'inori', color: 'theme',
       auto: { strength: 'soft', accent: true, glass: true, subs: false },
-      glass: { level: 'clear', strength: 60, frost: 15, tint: 0, tintTouched: false, tintColor: 'theme',
+      glass: { level: 'clear', strength: 60, clarity: 50, frost: 15, tint: 0, tintTouched: false, tintColor: 'theme',
         dimFloor: 0, backdrop: 'auto', webgl: false },
       saver: false,
       font: { lyric: 'theme', ja: 'auto', ko: 'auto', zh: 'auto',
@@ -200,7 +200,7 @@
       theme: themeId, color: oneOf('theme', 'auto'),
       auto: { strength: oneOf('soft', 'vivid'), accent: flag, glass: flag, subs: flag },
       glass: {
-        level: oneOf('clear', 'frost', 'solid'), strength: whole(0, 100), frost: whole(0, 100), tint: whole(0, 100),
+        level: oneOf('clear', 'frost', 'solid'), strength: whole(0, 100), clarity: whole(0, 100), frost: whole(0, 100), tint: whole(0, 100),
         tintTouched: flag, tintColor: value => value === 'theme' || value === 'song' ? value : colour(value),
         dimFloor: whole(0, 60), backdrop: oneOf('auto', 'page', 'cover'), webgl: flag,
       },

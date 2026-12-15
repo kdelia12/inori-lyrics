@@ -53,11 +53,21 @@
       chooseColour: 'Ganti warna lagu ini…',
       songHue: 'Warna lagu ini',
       greyCover: 'Sampul lagu ini hampir tanpa warna, jadi warnanya ikut tema.',
+      colour: 'Warna',
+      colourRole: { ink: 'Lirik', accent: 'Utama' },
+      colourRoleLabel: { ink: 'Warna lirik', accent: 'Warna utama, untuk baris yang sedang dinyanyikan' },
+      colourSwatch: 'Warna {code}',
+      myTheme: 'Tema saya {n}',
+      savedAsTheme: 'Disimpan sebagai tema “{name}”.',
+      themesFull: 'Sudah ada 12 tema. Hapus satu dulu di pengaturan.',
+      accentBySong: 'Warna utama ikut lagu selama Warna ikut lagu menyala.',
       glass: 'Kaca',
       glassLevel: { label: 'Gaya kaca', clear: 'Bening', frost: 'Buram', solid: 'Pekat' },
       byTheme: 'Diatur oleh tema {theme}',
       strength: 'Kekuatan',
       strengthLabel: 'Kekuatan kaca, dari datar ke melengkung',
+      clarity: 'Kebeningan',
+      clarityLabel: 'Kebeningan kaca, dari gelap ke bening',
       size: 'Ukuran',
       smaller: 'Perkecil teks lirik',
       larger: 'Perbesar teks lirik',
@@ -123,11 +133,21 @@
       chooseColour: 'Change this song’s colour…',
       songHue: 'This song’s colour',
       greyCover: 'This cover has almost no colour, so the colours follow the theme.',
+      colour: 'Colour',
+      colourRole: { ink: 'Lyrics', accent: 'Main' },
+      colourRoleLabel: { ink: 'Lyric colour', accent: 'Main colour, for the line being sung' },
+      colourSwatch: 'Colour {code}',
+      myTheme: 'My theme {n}',
+      savedAsTheme: 'Saved as the theme “{name}”.',
+      themesFull: 'There are already 12 themes. Delete one in the settings first.',
+      accentBySong: 'The main colour follows the song while Colours follow the song is on.',
       glass: 'Glass',
       glassLevel: { label: 'Glass style', clear: 'Clear', frost: 'Frosted', solid: 'Solid' },
       byTheme: 'Set by the {theme} theme',
       strength: 'Strength',
       strengthLabel: 'Glass strength, from flat to curved',
+      clarity: 'Clarity',
+      clarityLabel: 'Glass clarity, from dark to clear',
       size: 'Size',
       smaller: 'Smaller lyrics',
       larger: 'Larger lyrics',
@@ -174,6 +194,9 @@
   const CAPTION_LEAD = 0.4;
   const VOICES = Object.freeze(['original', 'romanization', 'translation']);
   const GLASS_LEVELS = Object.freeze(['clear', 'frost', 'solid']);
+  // The colours of the Warna row: the lyrics and the main colour (the sung
+  // line, and the reading while it follows the main colour).
+  const COLOUR_PICKS = Object.freeze(['ink', 'accent']);
   // Colour stops of the hue strip, one every 30°.
   const HUE_STOPS = 12;
   // Corner radii of the lens maps; a capsule's is half its fixed height.
@@ -481,22 +504,35 @@
       const song = songColourRow(rows);
       themeCell.append(strip, auto, song.el);
 
+      // Warna: a colour picked here is kept in a theme of one's own, the one
+      // in use or a new one made from it, as "Buat tema sendiri" would.
+      const colourLabel = labelFor();
+      const colourCell = el('div', 'look-cell look-colours');
+      const picks = COLOUR_PICKS.map(role => {
+        const group = el('div', 'colour-picks');
+        group.setAttribute('role', 'group');
+        const name = el('span', 'look-label');
+        const dots = el('div', 'colour-dots');
+        for (const { hex } of Look.colourSwatches(role)) {
+          const dot = textButton('colour-dot', '', () => recolour(role, hex));
+          dot.dataset.value = hex;
+          dot.style.setProperty('--swatch', hex);
+          dots.append(dot);
+        }
+        group.append(name, dots);
+        return { role, group, name, dots };
+      });
+      const colourNote = el('span', 'look-note');
+      colourCell.append(...picks.map(pick => pick.group), colourNote);
+
       const glassLabel = labelFor();
       const glassCell = el('div', 'look-cell');
       const levels = segmented(GLASS_LEVELS, level => emit('look', { patch: { glass: { level } }, commit: true }));
       levels.classList.add('seg');
-      const strengthBox = el('label', 'strength');
-      const strengthText = el('span', 'look-label');
-      const strength = el('input', 'slider');
-      Object.assign(strength, { type: 'range', min: '0', max: '100', step: '1' });
-      const strengthValue = el('span', 'look-value');
-      const strengthPatch = () => ({ glass: { strength: Number(strength.value) } });
-      // The lens follows the slider at once; the setting is saved when it is let go.
-      strength.addEventListener('input', () => { showStrength(Number(strength.value)); emit('look', { patch: strengthPatch(), commit: false }); });
-      strength.addEventListener('change', () => emit('look', { patch: strengthPatch(), commit: true }));
-      strengthBox.append(strengthText, strength, strengthValue);
+      const strength = glassSlider('strength');
+      const clarity = glassSlider('clarity');
       const themeNote = el('span', 'look-note');
-      glassCell.append(levels, strengthBox, themeNote);
+      glassCell.append(levels, strength.el, clarity.el, themeNote);
 
       const sizeLabel = labelFor();
       const sizeCell = el('div', 'look-cell');
@@ -512,13 +548,58 @@
       sizeCell.append(smaller, sizeValue, larger, primaryGroup);
 
       const more = textButton('link-button', '', () => emit('options', '#tampilan'));
-      rows.append(themeLabel, themeCell, glassLabel, glassCell, sizeLabel, sizeCell, more);
+      rows.append(themeLabel, themeCell, colourLabel, colourCell, glassLabel, glassCell, sizeLabel, sizeCell, more);
 
       let themesKey = '';
       let choice = { theme: 'inori' };
-      function showStrength(value) {
-        strength.style.setProperty('--fill', `${value}%`);
-        strengthValue.textContent = String(value);
+      // What the Warna row last said, while its theme is still in use.
+      let colourSaid = null;
+      function recolour(role, hex) {
+        const look = { ...choice, custom: Array.isArray(choice.custom) ? choice.custom : [] };
+        const own = look.custom.some(entry => entry.id === look.theme) ? look.theme : null;
+        const draft = Look.themeDraft(look, own, Look.unusedThemeName(look.custom, n => t('panel.myTheme', { n })));
+        if (!draft.id) {
+          colourSaid = { theme: look.theme, text: t('panel.themesFull') };
+          showColourNote();
+          return;
+        }
+        colourSaid = draft.saved ? null : { theme: draft.id, text: t('panel.savedAsTheme', { name: draft.name }) };
+        emit('look', { patch: Look.draftPatch(look, Look.draftColour(draft, role, hex)).look, commit: true });
+      }
+      const accentBySong = () => choice.color === 'auto' && choice.auto?.accent !== false;
+      function showColourNote() {
+        colourNote.textContent = colourSaid?.text || (accentBySong() ? t('panel.accentBySong') : '');
+        colourNote.hidden = !colourNote.textContent;
+      }
+      // A 0-100 slider of look.glass[key], named panel.<key>. The glass
+      // follows it at once; the setting is saved when it is let go.
+      function glassSlider(key) {
+        const box = el('label', 'strength');
+        const text = el('span', 'look-label');
+        const input = el('input', 'slider');
+        Object.assign(input, { type: 'range', min: '0', max: '100', step: '1' });
+        const value = el('span', 'look-value');
+        const show = number => {
+          input.style.setProperty('--fill', `${number}%`);
+          value.textContent = String(number);
+        };
+        const patch = () => ({ glass: { [key]: Number(input.value) } });
+        input.addEventListener('input', () => { show(Number(input.value)); emit('look', { patch: patch(), commit: false }); });
+        input.addEventListener('change', () => emit('look', { patch: patch(), commit: true }));
+        box.append(text, input, value);
+        return {
+          el: box,
+          texts() {
+            text.textContent = t(`panel.${key}`);
+            input.setAttribute('aria-label', t(`panel.${key}Label`));
+          },
+          update(number, disabled) {
+            input.disabled = disabled;
+            if (input.getRootNode().activeElement === input) return;
+            input.value = String(number);
+            show(number);
+          },
+        };
       }
       // The built-in themes, then the viewer's own: each swatch
       // is the theme's accent on its base, named under it.
@@ -540,14 +621,22 @@
       }
       function texts() {
         themeLabel.textContent = t('panel.theme');
+        colourLabel.textContent = t('panel.colour');
+        for (const { role, group, name, dots } of picks) {
+          name.textContent = t(`panel.colourRole.${role}`);
+          group.setAttribute('aria-label', t(`panel.colourRoleLabel.${role}`));
+          for (const dot of dots.children) setLabel(dot, t('panel.colourSwatch', { code: dot.dataset.value.toUpperCase() }));
+        }
+        colourSaid = null;
+        showColourNote();
         strip.setAttribute('aria-label', t('panel.themes'));
         autoText.textContent = t('panel.autoColour');
         song.texts();
         glassLabel.textContent = t('panel.glass');
         levels.setAttribute('aria-label', t('panel.glassLevel.label'));
         for (const option of levels.children) option.textContent = t(`panel.glassLevel.${option.dataset.value}`);
-        strengthText.textContent = t('panel.strength');
-        strength.setAttribute('aria-label', t('panel.strengthLabel'));
+        strength.texts();
+        clarity.texts();
         sizeLabel.textContent = t('panel.size');
         setLabel(smaller, t('panel.smaller'));
         setLabel(larger, t('panel.larger'));
@@ -566,6 +655,12 @@
         autoSwitch.checked = look.color === 'auto';
         rows.classList.toggle('auto-colour', autoSwitch.checked);
         song.update(resolved, look);
+        if (colourSaid && colourSaid.theme !== resolved.theme.id) colourSaid = null;
+        for (const { role, dots } of picks) {
+          markPressed(dots, resolved.theme.palette[role]);
+          for (const dot of dots.children) dot.disabled = role === 'accent' && accentBySong();
+        }
+        showColourNote();
         // A theme with its own material (Klasik, Kontras Tinggi) or the
         // system's reduced transparency decides the glass; the row says so.
         const level = resolved.glass.level;
@@ -575,12 +670,9 @@
         for (const option of levels.children) option.disabled = decided;
         themeNote.textContent = decided && resolved.theme.material ? t('panel.byTheme', { theme: resolved.theme.name[I18n.lang()] || resolved.theme.name.id }) : '';
         themeNote.hidden = !themeNote.textContent;
-        // Strength bends the clear lens only.
-        strength.disabled = level !== 'clear';
-        if (strength.getRootNode().activeElement !== strength) {
-          strength.value = String(resolved.glass.strength);
-          showStrength(resolved.glass.strength);
-        }
+        // Strength bends the clear lens only; Pekat has nothing to see through.
+        strength.update(resolved.glass.strength, level !== 'clear');
+        clarity.update(resolved.glass.clarity, level === 'solid');
       }
       function controls({ primary: voice, floatScale }) {
         sizeValue.textContent = `${Math.round((floatScale || 1) * 100)}%`;

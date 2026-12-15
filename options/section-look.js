@@ -64,6 +64,7 @@
           title: 'Kaca',
           level: { label: 'Gaya kaca', clear: 'Bening', frost: 'Buram', solid: 'Pekat' },
           strength: { label: 'Kekuatan kaca', flat: 'Datar', curved: 'Melengkung' },
+          clarity: { label: 'Kebeningan kaca', dark: 'Gelap', clear: 'Bening' },
           tint: {
             label: 'Warna kaca',
             theme: 'Ikut tema', song: 'Ikut lagu', mine: 'Warna pilihanmu', amount: 'Jumlah warna kaca',
@@ -143,6 +144,7 @@
           title: 'Glass',
           level: { label: 'Glass style', clear: 'Clear', frost: 'Frosted', solid: 'Solid' },
           strength: { label: 'Glass strength', flat: 'Flat', curved: 'Curved' },
+          clarity: { label: 'Glass clarity', dark: 'Dark', clear: 'Clear' },
           tint: {
             label: 'Glass colour',
             theme: 'Theme', song: 'Song', mine: 'Your colour', amount: 'Glass colour amount',
@@ -475,6 +477,9 @@
       sliderRow(ctx, preview, { label: k('glass.strength.label'), min: 0, max: 100,
         ends: [k('glass.strength.flat'), k('glass.strength.curved')],
         get: settings => glass(settings).strength, patch: strength => glassPatch({ strength }) }),
+      sliderRow(ctx, preview, { label: k('glass.clarity.label'), min: 0, max: 100,
+        ends: [k('glass.clarity.dark'), k('glass.clarity.clear')],
+        get: settings => glass(settings).clarity, patch: clarity => glassPatch({ clarity }) }),
       tintRow(ctx),
       sliderRow(ctx, preview, { label: k('glass.tint.amount'), min: 0, max: 100,
         get: settings => resolve(settings).glass.tint.amount, patch: tint => glassPatch({ tint, tintTouched: true }) }),
